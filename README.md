@@ -27,7 +27,10 @@ copy .env.example .env
 
 # 4. Edit .env sesuai konfigurasi Anda
 
-# 5. Jalankan server
+# 5. Buat tabel pesanan (aman dijalankan berulang)
+npm run migrate:orders
+
+# 6. Jalankan server
 npm run dev
 ```
 
@@ -121,6 +124,16 @@ Token diperoleh dari `POST /api/auth/login`.
 - `POST /api/products` — tambah (admin, multipart/form-data atau JSON)
 - `PUT /api/products/:id` — edit (admin)
 - `DELETE /api/products/:id` — hapus (admin, hapus gambar Cloudinary)
+
+### ORDERS (CHECKOUT)
+- `POST /api/orders` — checkout dari keranjang (login, JSON `{ items: [{ product_id, quantity }], note? }`)
+- `GET /api/orders` — daftar pesanan (user: milik sendiri, admin: semua)
+- `GET /api/orders/:id` — detail pesanan
+- `PATCH /api/orders/:id/status` — ubah status `completed`/`cancelled` (admin; batal mengembalikan stok)
+- `GET /api/products/:id/stock` — sisa stok produk terbaru (login)
+
+Checkout berjalan dalam satu transaksi: produk dikunci `FOR UPDATE`, stok dicek lalu
+dikurangi, pesanan dan item disimpan. Stok tidak cukup → 409 tanpa pesanan dibuat.
 
 ### UPLOAD
 - `POST /api/upload` — upload gambar (admin, multipart/form-data field `image`)

@@ -67,6 +67,25 @@ exports.getById = async (req, res) => {
   }
 };
 
+exports.getStock = async (req, res) => {
+  try {
+    const [rows] = await pool.query('SELECT stock FROM products WHERE id = ?', [
+      req.params.id,
+    ]);
+    if (rows.length === 0) {
+      return res.status(404).json({ success: false, message: 'Produk tidak ditemukan' });
+    }
+    return res.status(200).json({
+      success: true,
+      message: 'Stok produk',
+      data: { id: Number(req.params.id), stock: rows[0].stock },
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ success: false, message: 'Terjadi kesalahan pada server' });
+  }
+};
+
 exports.create = async (req, res) => {
   const v = handleValidation(req, res);
   if (v) return;
